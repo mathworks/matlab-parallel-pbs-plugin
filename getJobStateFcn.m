@@ -113,9 +113,12 @@ function state = iExtractJobState(qstatOut, numJobs)
 
 % For PBSPro, the pending states are HQSTUW, the running states are BRE
 % For Torque, the pending states are HQW, the running states are RE
-numPending = numel(regexp(qstatOut, 'job_state = H|job_state = Q|job_state = S|job_state = T|job_state = U|job_state = W'));
-numRunning = numel(regexp(qstatOut, 'job_state = B|job_state = R|job_state = E'));
+numPending  = numel(regexp(qstatOut, 'job_state = H|job_state = Q|job_state = S|job_state = T|job_state = U|job_state = W'));
+numRunning  = numel(regexp(qstatOut, 'job_state = B|job_state = R|job_state = E'));
 numFinished = numel(regexp(qstatOut, 'Job has finished|Unknown Job Id|job_state = C'));
+
+dctSchedulerMessage(6, '%s: Number of jobs in each state: pending %d, running %d, finished %d.', ...
+    mfilename, numPending, numRunning, numFinished);
 
 % If all of the jobs that we asked about have finished, then we know the job has finished.
 if numFinished == numJobs
