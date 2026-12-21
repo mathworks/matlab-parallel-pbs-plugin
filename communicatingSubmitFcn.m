@@ -195,6 +195,10 @@ else
         numberOfNodes, procsPerNode);
 end
 
+if iCanDirectlyWriteLog(cluster)
+    additionalSubmitArgs = [additionalSubmitArgs ' -k oed'];
+end
+
 commonSubmitArgs = getCommonSubmitArgs(cluster);
 additionalSubmitArgs = strtrim(sprintf('%s %s', additionalSubmitArgs, commonSubmitArgs));
 if validatedPropValue(cluster.AdditionalProperties, 'DisplaySubmitArgs', 'logical', false)
@@ -318,4 +322,19 @@ end
 
 % Otherwise we'll use select on OpenPBS/PBS Pro but not Torque
 useSelect = ~isTorque(cluster);
+end
+
+function writeDirect = iCanDirectlyWriteLog(cluster)
+% Determine if we can write the log directly to the JobStorageLocation
+% or if we need to allow PBS to spool the file.
+
+% Use the value in AdditionalProperties if set
+writeDirect = validatedPropValue(cluster.AdditionalProperties, 'DirectlyWriteLog', 'logical');
+if ~isempty(writeDirect)
+    return
+end
+
+% Otherwise we'll use select on OpenPBS/PBS Pro but not Torque, as -k oed
+% is not supported on the latter
+writeDirect = ~isTorque(cluster);
 end
